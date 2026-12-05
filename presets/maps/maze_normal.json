@@ -1,0 +1,42 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "미로 (보통)",
+  "description": "8×6칸 미로(통로 폭 54셀 이상). 둥지는 왼쪽 위 구석, 줄지 않는 먹이원은 오른쪽 아래 구석. 경로 안정까지 걸린 tick 이 기록이다.",
+  "kind": "challenge",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [
+    {"type": "rect", "x": 0, "y": 0, "w": 8, "h": 384, "value": 1},
+    {"type": "rect", "x": 63, "y": 0, "w": 8, "h": 259, "value": 1},
+    {"type": "rect", "x": 126, "y": 251, "w": 8, "h": 70, "value": 1},
+    {"type": "rect", "x": 189, "y": 125, "w": 8, "h": 71, "value": 1},
+    {"type": "rect", "x": 189, "y": 251, "w": 8, "h": 70, "value": 1},
+    {"type": "rect", "x": 252, "y": 63, "w": 8, "h": 70, "value": 1},
+    {"type": "rect", "x": 252, "y": 313, "w": 8, "h": 71, "value": 1},
+    {"type": "rect", "x": 315, "y": 0, "w": 8, "h": 71, "value": 1},
+    {"type": "rect", "x": 315, "y": 251, "w": 8, "h": 70, "value": 1},
+    {"type": "rect", "x": 378, "y": 63, "w": 8, "h": 133, "value": 1},
+    {"type": "rect", "x": 504, "y": 0, "w": 8, "h": 384, "value": 1},
+    {"type": "rect", "x": 0, "y": 0, "w": 512, "h": 8, "value": 1},
+    {"type": "rect", "x": 126, "y": 63, "w": 197, "h": 8, "value": 1},
+    {"type": "rect", "x": 378, "y": 63, "w": 71, "h": 8, "value": 1},
+    {"type": "rect", "x": 126, "y": 125, "w": 71, "h": 8, "value": 1},
+    {"type": "rect", "x": 315, "y": 125, "w": 71, "h": 8, "value": 1},
+    {"type": "rect", "x": 441, "y": 125, "w": 71, "h": 8, "value": 1},
+    {"type": "rect", "x": 63, "y": 188, "w": 386, "h": 8, "value": 1},
+    {"type": "rect", "x": 126, "y": 251, "w": 323, "h": 8, "value": 1},
+    {"type": "rect", "x": 0, "y": 313, "w": 134, "h": 8, "value": 1},
+    {"type": "rect", "x": 378, "y": 313, "w": 134, "h": 8, "value": 1},
+    {"type": "rect", "x": 0, "y": 376, "w": 512, "h": 8, "value": 1}
+  ],
+  "nests": [
+    {"x": 35, "y": 35}
+  ],
+  "food_sources": [
+    {"x": 476, "y": 348, "r": 5, "amount": 30, "infinite": true}
+  ],
+  "settings": {"food_regen": false},
+  "challenge": {"type": "maze"},
+  "meta": {"cols": 8, "rows": 6, "wall": 8, "seed": 19, "braid": 0.0}
+}

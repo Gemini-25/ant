@@ -1,0 +1,32 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "이중 다리",
+  "description": "둥지 방과 먹이 방을 잇는 길은 두 갈래 다리뿐이고, 긴 다리는 짧은 다리의 2배 길이다. 갈림목에서 두 다리는 ±45° 로 대칭으로 갈라진다. 짧은 다리로 행렬이 모이는지 본다.",
+  "kind": "challenge",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [
+    {"type": "fill", "value": 1},
+    {"type": "rect", "x": 100, "y": 128, "w": 40, "h": 40, "value": 0},
+    {"type": "rect", "x": 372, "y": 128, "w": 40, "h": 40, "value": 0},
+    {"type": "line", "x1": 120, "y1": 148, "x2": 176, "y2": 148, "width": 11, "value": 0},
+    {"type": "line", "x1": 336, "y1": 148, "x2": 392, "y2": 148, "width": 11, "value": 0},
+    {"type": "line", "x1": 176, "y1": 148, "x2": 196, "y2": 128, "width": 11, "value": 0},
+    {"type": "line", "x1": 196, "y1": 128, "x2": 316, "y2": 128, "width": 11, "value": 0},
+    {"type": "line", "x1": 316, "y1": 128, "x2": 336, "y2": 148, "width": 11, "value": 0},
+    {"type": "line", "x1": 176, "y1": 148, "x2": 196, "y2": 168, "width": 11, "value": 0},
+    {"type": "line", "x1": 196, "y1": 168, "x2": 196, "y2": 260, "width": 11, "value": 0},
+    {"type": "line", "x1": 196, "y1": 260, "x2": 316, "y2": 260, "width": 11, "value": 0},
+    {"type": "line", "x1": 316, "y1": 260, "x2": 316, "y2": 168, "width": 11, "value": 0},
+    {"type": "line", "x1": 316, "y1": 168, "x2": 336, "y2": 148, "width": 11, "value": 0}
+  ],
+  "nests": [
+    {"x": 120, "y": 148}
+  ],
+  "food_sources": [
+    {"x": 392, "y": 148, "r": 8, "amount": 30, "infinite": true}
+  ],
+  "settings": {"food_regen": false},
+  "challenge": {"type": "double_bridge", "short_region": [202, 121, 109, 15], "long_region": [202, 253, 109, 15], "fork": [176, 148], "merge": [336, 148]}
+}

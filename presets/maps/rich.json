@@ -1,0 +1,20 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "풍족한 땅",
+  "description": "크고 가까운 먹이원 4개. 재생성이 느리고 늘 둥지 가까이에 생긴다(진화 비교용: 탐험이 낮은 쪽이 유리).",
+  "kind": "ecosystem",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [],
+  "nests": [
+    {"x": 256, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 303, "y": 209, "r": 12, "amount": 50, "infinite": false},
+    {"x": 235, "y": 250, "r": 12, "amount": 50, "infinite": false},
+    {"x": 203, "y": 173, "r": 12, "amount": 50, "infinite": false},
+    {"x": 279, "y": 128, "r": 12, "amount": 50, "infinite": false}
+  ],
+  "settings": {"food_regen": true, "regen_delay": 2000, "food_src_radius": 12, "food_src_amount": 50.0, "regen_dist_max": 90.0}
+}

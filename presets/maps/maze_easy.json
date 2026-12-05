@@ -1,0 +1,31 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "미로 (쉬움)",
+  "description": "5×4칸 미로(통로 폭 86셀 이상). 둥지는 왼쪽 위 구석, 줄지 않는 먹이원은 오른쪽 아래 구석. 경로 안정까지 걸린 tick 이 기록이다.",
+  "kind": "challenge",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [
+    {"type": "rect", "x": 0, "y": 0, "w": 8, "h": 384, "value": 1},
+    {"type": "rect", "x": 101, "y": 188, "w": 8, "h": 196, "value": 1},
+    {"type": "rect", "x": 302, "y": 94, "w": 8, "h": 196, "value": 1},
+    {"type": "rect", "x": 403, "y": 188, "w": 8, "h": 102, "value": 1},
+    {"type": "rect", "x": 504, "y": 0, "w": 8, "h": 384, "value": 1},
+    {"type": "rect", "x": 0, "y": 0, "w": 512, "h": 8, "value": 1},
+    {"type": "rect", "x": 0, "y": 94, "w": 411, "h": 8, "value": 1},
+    {"type": "rect", "x": 101, "y": 188, "w": 109, "h": 8, "value": 1},
+    {"type": "rect", "x": 403, "y": 188, "w": 109, "h": 8, "value": 1},
+    {"type": "rect", "x": 202, "y": 282, "w": 108, "h": 8, "value": 1},
+    {"type": "rect", "x": 0, "y": 376, "w": 512, "h": 8, "value": 1}
+  ],
+  "nests": [
+    {"x": 54, "y": 50}
+  ],
+  "food_sources": [
+    {"x": 457, "y": 332, "r": 5, "amount": 30, "infinite": true}
+  ],
+  "settings": {"food_regen": false},
+  "challenge": {"type": "maze"},
+  "meta": {"cols": 5, "rows": 4, "wall": 8, "seed": 4, "braid": 0.0}
+}

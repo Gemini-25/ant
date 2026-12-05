@@ -1,0 +1,24 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "대칭 평원",
+  "description": "장애물 없는 좌우 대칭 평원. 좌우에 둥지, 중앙에 큰 먹이원, 가장자리에 작은 먹이원 6개. 먹이는 다시 생기지 않는다.",
+  "kind": "battle",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [],
+  "nests": [
+    {"x": 70, "y": 192},
+    {"x": 441, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 255.5, "y": 192, "r": 14, "amount": 40, "infinite": false},
+    {"x": 110, "y": 100, "r": 5, "amount": 30, "infinite": false},
+    {"x": 401, "y": 100, "r": 5, "amount": 30, "infinite": false},
+    {"x": 110, "y": 283, "r": 5, "amount": 30, "infinite": false},
+    {"x": 401, "y": 283, "r": 5, "amount": 30, "infinite": false},
+    {"x": 255.5, "y": 30, "r": 5, "amount": 30, "infinite": false},
+    {"x": 255.5, "y": 353, "r": 5, "amount": 30, "infinite": false}
+  ],
+  "settings": {"food_regen": false}
+}

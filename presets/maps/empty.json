@@ -1,0 +1,19 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "빈 맵",
+  "description": "장애물이 없는 기본 맵. 둥지 1개와 먹이원 3개(둥지에서 약 80·140·200셀). 먹이원이 바닥나면 다른 곳에 새로 생긴다.",
+  "kind": "ecosystem",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [],
+  "nests": [
+    {"x": 256, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 229, "y": 117, "r": 5, "amount": 30, "infinite": false},
+    {"x": 149, "y": 282, "r": 5, "amount": 30, "infinite": false},
+    {"x": 453, "y": 227, "r": 5, "amount": 30, "infinite": false}
+  ],
+  "settings": {"food_regen": true}
+}

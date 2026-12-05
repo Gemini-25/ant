@@ -1,0 +1,21 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "진흙 지름길",
+  "description": "둥지와 먹이 사이를 큰 벽이 막고 있다. 벽을 뚫고 가는 길은 짧지만 전부 진흙(속도 0.5배)이고, 벽 아래로 도는 길은 길지만 단단하다. 시간으로는 도는 길이 조금 더 빠르다. 개미들이 어느 길을 굵게 만드는지 본다. 관찰용이라 먹이원은 줄지 않는다.",
+  "kind": "ecosystem",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [
+    {"type": "rect", "x": 150, "y": 0, "w": 212, "h": 272, "value": 1},
+    {"type": "rect", "x": 150, "y": 185, "w": 212, "h": 15, "value": 3}
+  ],
+  "nests": [
+    {"x": 110, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 402, "y": 192, "r": 6, "amount": 30, "infinite": true}
+  ],
+  "settings": {"food_regen": false},
+  "meta": {"mud_region": [150, 185, 212, 15], "firm_region": [150, 272, 212, 112]}
+}

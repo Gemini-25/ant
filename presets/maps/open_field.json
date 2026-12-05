@@ -1,0 +1,21 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "평지 150",
+  "description": "장애물 없는 평지. 둥지와 줄지 않는 먹이원이 정확히 150셀 떨어져 있다. 경로 형성 측정과 우회 과제(경로가 안정되면 중간에 벽이 생긴다)에 쓴다.",
+  "kind": "challenge",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [],
+  "nests": [
+    {"x": 181, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 331, "y": 192, "r": 5, "amount": 30, "infinite": true}
+  ],
+  "settings": {"food_regen": false},
+  "challenge": {
+    "type": "detour",
+    "block": {"type": "rect", "x": 254, "y": 152, "w": 4, "h": 80}
+  }
+}

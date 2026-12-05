@@ -1,0 +1,28 @@
+{
+  "format": "ant_kingdom.blueprint",
+  "version": 1,
+  "name": "기본형",
+  "color": [220, 70, 60],
+  "castes": {
+    "worker": {
+      "count": 50,
+      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.0, "aggression": 0.3},
+      "gene_std": {"speed": 0.075, "sensitivity": 0.05, "exploration": 0.05, "deposit": 0.09, "sensor_range": 0.45, "sensor_angle": 2.75, "body": 0.075, "aggression": 0.05}
+    },
+    "soldier": {
+      "count": 10,
+      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.0, "aggression": 0.6},
+      "gene_std": {"speed": 0.075, "sensitivity": 0.05, "exploration": 0.05, "deposit": 0.09, "sensor_range": 0.45, "sensor_angle": 2.75, "body": 0.075, "aggression": 0.05}
+    },
+    "scout": {
+      "count": 10,
+      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.0, "aggression": 0.3},
+      "gene_std": {"speed": 0.075, "sensitivity": 0.05, "exploration": 0.05, "deposit": 0.09, "sensor_range": 0.45, "sensor_angle": 2.75, "body": 0.075, "aggression": 0.05}
+    }
+  },
+  "initial_food": 110,
+  "caste_rule": {"mode": "weights", "weights": [2, 0, 3, 0, 2], "fixed": [70, 20, 10]},
+  "guard_radius": 60,
+  "raid": 0.2,
+  "evolve": true
+}

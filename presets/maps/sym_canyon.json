@@ -1,0 +1,35 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "대칭 협곡",
+  "description": "두 둥지 사이를 벽이 가로막고 길은 위·중앙·아래 3개뿐인 좌우 대칭 맵. 중앙 협곡의 먹이를 두고 충돌한다. 먹이는 다시 생기지 않는다.",
+  "kind": "battle",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [
+    {"type": "rect", "x": 216, "y": 0, "w": 80, "h": 384, "value": 1},
+    {"type": "rect", "x": 216, "y": 40, "w": 80, "h": 18, "value": 0},
+    {"type": "polygon", "points": [[216, 22], [236, 40], [236, 57], [216, 75]], "value": 0},
+    {"type": "polygon", "points": [[295, 22], [275, 40], [275, 57], [295, 75]], "value": 0},
+    {"type": "rect", "x": 216, "y": 184, "w": 80, "h": 16, "value": 0},
+    {"type": "polygon", "points": [[216, 166], [236, 184], [236, 199], [216, 217]], "value": 0},
+    {"type": "polygon", "points": [[295, 166], [275, 184], [275, 199], [295, 217]], "value": 0},
+    {"type": "rect", "x": 216, "y": 326, "w": 80, "h": 18, "value": 0},
+    {"type": "polygon", "points": [[216, 308], [236, 326], [236, 343], [216, 361]], "value": 0},
+    {"type": "polygon", "points": [[295, 308], [275, 326], [275, 343], [295, 361]], "value": 0}
+  ],
+  "nests": [
+    {"x": 70, "y": 192},
+    {"x": 441, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 255.5, "y": 191.5, "r": 6, "amount": 40, "infinite": false},
+    {"x": 255.5, "y": 48.5, "r": 4, "amount": 30, "infinite": false},
+    {"x": 255.5, "y": 334.5, "r": 4, "amount": 30, "infinite": false},
+    {"x": 110, "y": 100, "r": 4, "amount": 30, "infinite": false},
+    {"x": 401, "y": 100, "r": 4, "amount": 30, "infinite": false},
+    {"x": 110, "y": 283, "r": 4, "amount": 30, "infinite": false},
+    {"x": 401, "y": 283, "r": 4, "amount": 30, "infinite": false}
+  ],
+  "settings": {"food_regen": false}
+}

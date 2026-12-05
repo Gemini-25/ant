@@ -182,6 +182,16 @@ class Config:
     alarm_tau: float = 30.0          # ALARM 분비 감쇠 (위협 마지막 감지 뒤 경과 시간 기준)
     alarm_norm: float = 300.0        # 위협 수준 T 정규화: 평균 ALARM 총량 기준
     threat_norm: float = 3.0         # 위협 수준 T 정규화: 둥지 주변 평균 위협 개체 수 기준
+    tie_steer: bool = True           # 가운데와 한쪽 센서가 같은 최댓값이면 그 사이 방향으로 돈다 (고원 가장자리·벽 회피)
+    stagger_start: bool = True       # 초기 개미의 탐색 경과 시간을 U(0, lost_ticks) 로 흩어 놓는다
+    nest_turnaround: bool = True     # 둥지에 막 들어온 개미는 상태와 무관하게 180° 돌아 나간다 (False: 귀환 개미만)
+    alarm_follow_min: float = 0.05   # 병정: 센서의 ALARM 이 이 값 이상이면 ALARM 을 우선 따라감
+    raid_follow_min: float = 0.02    # 습격 병정: 적 페로몬이 이 값 이상 감지되면 그것을 따라감
+    soldier_fight_min: float = 0.8   # 병정이 접촉 시 전투를 택할 최소 확률 (max(공격성, 이 값))
+    flee_ticks: int = 20             # 전투를 피한 개미가 다시 판정하지 않고 도망치는 시간 (tick)
+    cast_ticks: int = 150            # 먹이를 집은 뒤 이 시간 안에 HOME 을 못 느끼면 맴돌며 찾는다 (0 = 끔)
+    cast_min: float = 0.05           # "HOME 을 못 느낀다"의 기준 (세 센서 최댓값)
+    cast_turn_deg: float = 60.0      # 맴돌 때 tick당 무작위 회전 ±
 
     # ------------------------------------------------------------------
     def to_dict(self) -> dict:

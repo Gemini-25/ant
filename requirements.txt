@@ -1,0 +1,14 @@
+# 개미 왕국 — 의존성
+#   pip install -r requirements.txt
+#   python -m ant_kingdom
+numpy>=1.26
+dearpygui>=2.0
+pytest>=7
+
+# --- 선택: NVIDIA GPU 가속 (CuPy) ---------------------------------------
+# GPU 와 CUDA 런타임이 있으면 아래 중 CUDA 버전에 맞는 것 하나를 직접 설치한다.
+# 설치돼 있고 GPU 가 잡히면 자동으로 CuPy 백엔드를 쓰고, 없으면 NumPy 로 돈다.
+#   pip install cupy-cuda12x     # CUDA 12.x
+#   pip install cupy-cuda11x     # CUDA 11.x
+# 백엔드 강제: 환경변수 ANT_KINGDOM_BACKEND=numpy | cupy | auto
+# cupy-cuda12x>=13.0

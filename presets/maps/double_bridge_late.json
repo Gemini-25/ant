@@ -1,0 +1,40 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "이중 다리 (늦게 열림)",
+  "description": "이중 다리와 같은 지형인데 처음에는 짧은 다리가 막혀 긴 다리만 있다. 긴 다리로 경로가 안정되면 짧은 다리가 열린다. 개미들이 갈아타는지, 얼마나 걸리는지 잰다.",
+  "kind": "challenge",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [
+    {"type": "fill", "value": 1},
+    {"type": "rect", "x": 100, "y": 128, "w": 40, "h": 40, "value": 0},
+    {"type": "rect", "x": 372, "y": 128, "w": 40, "h": 40, "value": 0},
+    {"type": "line", "x1": 120, "y1": 148, "x2": 176, "y2": 148, "width": 11, "value": 0},
+    {"type": "line", "x1": 336, "y1": 148, "x2": 392, "y2": 148, "width": 11, "value": 0},
+    {"type": "line", "x1": 176, "y1": 148, "x2": 196, "y2": 128, "width": 11, "value": 0},
+    {"type": "line", "x1": 196, "y1": 128, "x2": 316, "y2": 128, "width": 11, "value": 0},
+    {"type": "line", "x1": 316, "y1": 128, "x2": 336, "y2": 148, "width": 11, "value": 0},
+    {"type": "line", "x1": 176, "y1": 148, "x2": 196, "y2": 168, "width": 11, "value": 0},
+    {"type": "line", "x1": 196, "y1": 168, "x2": 196, "y2": 260, "width": 11, "value": 0},
+    {"type": "line", "x1": 196, "y1": 260, "x2": 316, "y2": 260, "width": 11, "value": 0},
+    {"type": "line", "x1": 316, "y1": 260, "x2": 316, "y2": 168, "width": 11, "value": 0},
+    {"type": "line", "x1": 316, "y1": 168, "x2": 336, "y2": 148, "width": 11, "value": 0},
+    {"type": "rect", "x": 202, "y": 123, "w": 109, "h": 11, "value": 1}
+  ],
+  "nests": [
+    {"x": 120, "y": 148}
+  ],
+  "food_sources": [
+    {"x": 392, "y": 148, "r": 8, "amount": 30, "infinite": true}
+  ],
+  "settings": {"food_regen": false},
+  "challenge": {
+    "type": "double_bridge_late",
+    "short_region": [202, 121, 109, 15],
+    "long_region": [202, 253, 109, 15],
+    "fork": [176, 148],
+    "merge": [336, 148],
+    "gate": {"type": "rect", "x": 202, "y": 123, "w": 109, "h": 11}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "format": "ant_kingdom.map",
+  "version": 1,
+  "name": "황무지",
+  "description": "작은 먹이원 8개가 멀리 흩어져 있고 금방 바닥나 먼 곳에 다시 생긴다(진화 비교용: 탐험이 높은 쪽이 유리).",
+  "kind": "ecosystem",
+  "width": 512,
+  "height": 384,
+  "terrain_shapes": [],
+  "nests": [
+    {"x": 256, "y": 192}
+  ],
+  "food_sources": [
+    {"x": 256, "y": 77, "r": 3, "amount": 20, "infinite": false},
+    {"x": 379, "y": 106, "r": 3, "amount": 20, "infinite": false},
+    {"x": 480, "y": 212, "r": 3, "amount": 20, "infinite": false},
+    {"x": 365, "y": 322, "r": 3, "amount": 20, "infinite": false},
+    {"x": 235, "y": 310, "r": 3, "amount": 20, "infinite": false},
+    {"x": 83, "y": 292, "r": 3, "amount": 20, "infinite": false},
+    {"x": 27, "y": 172, "r": 3, "amount": 20, "infinite": false},
+    {"x": 133, "y": 89, "r": 3, "amount": 20, "infinite": false}
+  ],
+  "settings": {"food_regen": true, "regen_delay": 100, "food_src_radius": 3, "food_src_amount": 20.0, "regen_dist_min": 110.0}
+}
