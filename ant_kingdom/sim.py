@@ -25,7 +25,7 @@ from .config import (
 )
 from .events import Events
 from .stats import EventLog, Stats
-from .world import World
+from .world import CORPSE_SOURCE, World
 
 STATE_FORMAT = "ant_kingdom.state"
 STATE_VERSION = 1
@@ -68,6 +68,8 @@ class Simulation:
         self.result = None
         self.callbacks: list[Callable[["Simulation"], None]] = []
         self.snapshots: list[tuple[int, dict]] = []
+        # 저장 파일에 함께 넣을 부가 정보 (JSON 가능한 값만; 예: UI 가 넣는 도전 과제 러너 상태)
+        self.extra: dict = {}
 
         # --- 군집 설계도 -----------------------------------------------------
         if self.mode == "battle":
@@ -115,7 +117,9 @@ class Simulation:
         self._cgrid = combat.CombatGrid(self.world, C) if C >= 2 else None
         self._empty_idx = xp.zeros(0, dtype=xp.intp)
         self._empty_i32 = xp.zeros(0, dtype=xp.int32)
+        self._empty_i16 = xp.zeros(0, dtype=xp.int16)
         self.pickups_idx = self._empty_idx
+        self.pickups_src = self._empty_i16      # 이번 tick 집은 셀의 source_id (−1 칠한 먹이, −2 시체)
         self.deliveries_idx = self._empty_idx
         self.deliveries_trip = self._empty_i32
         self._near_food_idx = None
@@ -249,6 +253,9 @@ class Simulation:
             scatter_add(world._foodflat, cells, amt)
             uc = xp.unique(cells)
             world._foodflat[uc] = xp.minimum(world._foodflat[uc], xp.float32(cfg.food_cell_max))
+            # 먹이원 밖에 떨어진 시체 먹이는 표시해 둔다 (집어도 "새 먹이원 발견"이 아니고 먹이 길도 약하다)
+            sc = world._srcflat.take(uc)
+            world._srcflat[uc[sc == -1]] = CORPSE_SOURCE
             world.presence_changed(uc)
         # 유전자 은행: 기여도가 있는 개미만 (계급별 상위 gene_bank_size)
         contrib = to_numpy(A.contribution[idx])
@@ -275,18 +282,30 @@ class Simulation:
         A.count -= k
 
     def _on_pickups(self, pick, cells, disc, got) -> None:
-        """먹이를 집은 직후: 아직 발견되지 않은 먹이원이면 로그에 남긴다."""
+        """먹이를 집은 직후: 그 군집이 아직 발견하지 못한 먹이원이면 로그에 남긴다 (군집마다 따로).
+
+        대전에서는 "군집 이름: 새 먹이원을 발견했습니다" 로 어느 군집인지 보인다.
+        ``found_by`` 는 바꿀 때마다 새 리스트로 갈아 끼운다 (스냅샷의 얕은 복사본과 공유하지 않게).
+        """
         if not bool(disc.any()):
             return
         world = self.world
-        sids = to_numpy(xp.unique(world._srcflat.take(cells[disc])))
-        for sid in sids.tolist():
+        C = len(self.colonies)
+        srcs = world._srcflat.take(cells[disc]).astype(xp.int64)
+        cols = self.ants.colony[pick[disc]].astype(xp.int64)
+        keys = to_numpy(xp.unique(srcs * C + cols))
+        for k in keys.tolist():
+            sid, c = divmod(int(k), C)
             if sid < 0 or sid >= len(world.sources):
                 continue
             s = world.sources[sid]
-            if not s.get("found", False):
-                s["found"] = True
-                self.log.add(self.tick, "새 먹이원을 발견했습니다", x=s["x"], y=s["y"], kind="food")
+            found_by = list(s.get("found_by") or [])
+            if c in found_by:
+                continue
+            s["found_by"] = sorted(found_by + [c])
+            s["found"] = True
+            text = "새 먹이원을 발견했습니다" if C == 1 else f"{self.colonies[c].name}: 새 먹이원을 발견했습니다"
+            self.log.add(self.tick, text, x=s["x"], y=s["y"], kind="food", colony=c)
 
     def _damage_queen(self, c: int, dmg: float) -> None:
         col = self.colonies[c]
@@ -532,6 +551,7 @@ class Simulation:
         self._incursion = [int(v) for v in misc["incursion"]]
         self._queen_mark = [int(v) for v in misc["queen_mark"]]
         self.pickups_idx = self._empty_idx
+        self.pickups_src = self._empty_i16
         self.deliveries_idx = self._empty_idx
         self.deliveries_trip = self._empty_i32
         self._near_food_idx = None
@@ -571,6 +591,7 @@ class Simulation:
             "cfg": self.cfg.to_dict(), "mode": self.mode, "map_data": self.map_data,
             "blueprints": [c.blueprint.to_dict() for c in self.colonies],
             "state": snap["meta"],
+            "extra": self.extra,
         }
         with open(base + ".json", "w", encoding="utf-8") as f:
             json.dump(doc, f, ensure_ascii=False)
@@ -591,6 +612,8 @@ class Simulation:
             arrays = {k: z[k] for k in z.files}
         sim.restore({"meta": doc["state"], "arrays": arrays})
         sim.world._cap_dirty = True
+        extra = doc.get("extra")
+        sim.extra = dict(extra) if isinstance(extra, dict) else {}
         return sim
 
     # ------------------------------------------------------------------

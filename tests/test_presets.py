@@ -362,14 +362,20 @@ def test_battle_maps_exact_mirror_symmetry(stem):
     assert np.array_equal(ras["food"], ras["food"][:, ::-1])
     assert np.array_equal(ras["infinite"], ras["infinite"][:, ::-1])
     a, b = d["nests"]
-    assert a["x"] + b["x"] == W - 1 and a["y"] == b["y"] and a["x"] < b["x"]
+    # 둥지는 개미의 연속 좌표(셀 i = [i, i+1))라서 거울이 x' = W - x 다 (셀 인덱스 거울 W-1-x 이면 1셀 어긋남)
+    assert a["x"] + b["x"] == W and a["y"] == b["y"] and a["x"] < b["x"]
     # 먹이원 목록 자체가 거울 대칭이다 (x' = W-1-x)
     key = sorted((s["x"], s["y"], s["r"], s["amount"]) for s in d["food_sources"])
     mir = sorted((W - 1 - s["x"], s["y"], s["r"], s["amount"]) for s in d["food_sources"])
     assert key == mir
-    # 두 둥지에서 본 먹이 거리 분포가 같다 (거리장도 거울상)
-    assert np.array_equal(_field(stem, 0), _field(stem, 1)[:, ::-1])
-    assert sorted(_source_times(stem, 0)) == sorted(_source_times(stem, 1))
+    # 두 둥지에서 본 거리장이 거울상이다 — 개미가 둥지에 닿는 원(연속 좌표)에 중심이 드는 셀에서 출발
+    fa, fb = (ch.dijkstra_field(ras["terrain"], ch.nest_mask(W, H, n["x"] - 0.5, n["y"] - 0.5, 6.0))
+              for n in (a, b))
+    assert np.array_equal(fa, fb[:, ::-1])
+    sid = ras["source_id"]
+    ta = sorted(float(fa[sid == i].min()) for i in range(len(d["food_sources"])))
+    tb = sorted(float(fb[sid == i].min()) for i in range(len(d["food_sources"])))
+    assert ta == tb
     # 직접 "좌우 대칭" 버튼을 눌러도 달라지지 않는다
     t, f = ras["terrain"].copy(), ras["food"].copy()
     mapio.mirror_left_to_right(t, f)

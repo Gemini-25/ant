@@ -937,3 +937,158 @@ def test_battle_blueprint_without_evolution_samples_from_blueprint():
     gb = g[alive & (col == 1)]
     assert np.allclose(ga, a.gene_mean[WORKER])              # 선택·돌연변이 없음
     assert not np.allclose(gb, b.gene_mean[WORKER])          # 진화 켠 쪽은 돌연변이로 퍼진다
+
+
+def test_egg_reserve_keeps_food_per_ant():
+    """산란 비축(egg_reserve): 살아 있는 개미 1마리당 그만큼은 저장고에 남기고 그 위로만 알을 낳는다."""
+    cfg = make_cfg(initial_ants=40, initial_food=0.0, egg_reserve=1.0)
+    sim = Simulation(cfg, small_map(sources=()), seed=4)
+    col = sim.colonies[0]
+    n = int(col.counts.sum())
+    col.storage = n * 1.0 + 1.0                      # 비축분 + 1: 가장 싼 알(일개미 × body 최소)보다는 많지만 비축을 넘지 못함
+    assert col.lay_egg(sim) is False and col.storage == pytest.approx(n + 1.0)
+    col.storage = n * 1.0 + 100.0                    # 비축분 위로 충분 → 낳고, 저장고는 비축분 밑으로 내려가지 않는다
+    assert col.lay_egg(sim) is True and col.storage >= n * 1.0
+    cfg0 = make_cfg(initial_ants=40, initial_food=0.0, egg_reserve=0.0)
+    sim0 = Simulation(cfg0, small_map(sources=()), seed=4)
+    sim0.colonies[0].storage = 40.0                  # 비축 없음(명세 그대로): 알 값만 있으면 낳는다
+    assert sim0.colonies[0].lay_egg(sim0) is True
+
+
+def test_challenge_maps_disable_egg_reserve():
+    """기본값과 과제 맵 모두 egg_reserve 0 (명세 5장 그대로: 알 비용 이상이면 산란)."""
+    from ant_kingdom import mapio
+    for stem in ("open_field", "double_bridge", "double_bridge_late", "maze_easy", "maze_normal", "maze_hard"):
+        d = mapio.load_map(stem)
+        assert d["settings"].get("egg_reserve") == 0.0
+        sim = Simulation(make_cfg(initial_ants=10), d, mode="challenge", seed=1)
+        assert sim.cfg.egg_reserve == 0.0
+    assert Config().egg_reserve == 0.0
+
+
+# ---------------------------------------------------------------------------
+# 시체 먹이 표시 (회귀: 흩어진 시체 먹이로 가는 헛길 때문에 군집이 굶어 멸종하던 순환)
+# ---------------------------------------------------------------------------
+def _put(sim, slot, x, y):
+    from ant_kingdom.world import PAD
+    A = sim.ants
+    A.pos[slot, 0] = x
+    A.pos[slot, 1] = y
+    A.pcell[slot] = (int(y) + PAD) * sim.world.Wp + int(x) + PAD
+
+
+def _pick_at(sim, slot, x, y):
+    """개미 slot 을 (x, y) 에 놓고 그 tick 의 '먹이 집기'만 돌린다."""
+    from ant_kingdom import ants as ants_mod
+    from ant_kingdom.config import SEARCH
+    A = sim.ants
+    _put(sim, slot, x, y)
+    A.state[slot] = SEARCH
+    A.carrying[slot] = 0.0
+    sim.world.ensure_food_index()
+    sim._near_food_idx = np.asarray([slot], dtype=np.intp)
+    sim._nest_cand = None
+    sim.tick += 1
+    ants_mod.interact(sim)
+
+
+def test_corpse_food_marked_not_discovery_and_weak_trail():
+    from ant_kingdom.world import CORPSE_SOURCE
+    cfg = make_cfg(evolution=False, egg_interval=10 ** 9, initial_ants=40)
+    assert cfg.corpse_trail == 0.0
+    sim = Simulation(cfg, small_map(sources=((150, 96, 5, 30, False),)), seed=2)
+    A, w = sim.ants, sim.world
+    _put(sim, 0, 100.5, 40.5)                                 # 먹이원 밖
+    _put(sim, 1, 150.5, 96.5)                                 # 먹이원 0 한가운데
+    sim.kill_ants(np.asarray([0, 1], dtype=np.intp), DEATH_PREDATOR)
+    sid = to_numpy(w.source_id)
+    assert int(sid[40, 100]) == CORPSE_SOURCE and int(sid[96, 150]) == 0      # 먹이원 셀은 그대로
+    assert float(to_numpy(w.food)[40, 100]) == pytest.approx(cfg.corpse_food)
+    # 시체 먹이를 주우면: 발견 아님, 기여도 없음, FOOD 분비 배수 = corpse_trail
+    _pick_at(sim, 2, 100.5, 40.5)
+    assert float(A.carrying[2]) > 0 and not bool(A.discovered[2])
+    assert float(A.dep_mult[2]) == pytest.approx(cfg.corpse_trail) and float(A.contribution[2]) == 0.0
+    assert list(to_numpy(sim.pickups_src)) == [CORPSE_SOURCE]
+    # 먹이원(FOOD 페로몬 없음)에서 주우면 첫 발견, 분비 배수 1 (정찰이면 2)
+    _pick_at(sim, 3, 151.5, 96.5)
+    assert bool(A.discovered[3]) and float(A.dep_mult[3]) >= 1.0
+    assert list(to_numpy(sim.pickups_src)) == [0]
+    # 붓으로 먹이를 칠하면 더 이상 시체 먹이가 아니다
+    w.paint_food(100, 40, 0, 3.0)
+    assert int(to_numpy(w.source_id)[40, 100]) == -1
+
+
+def test_corpse_trail_one_still_supported():
+    """corpse_trail = 1 이면 시체 먹이도 먹이원과 같은 세기의 길을 남긴다 (설정으로 되돌릴 수 있다)."""
+    cfg = make_cfg(evolution=False, egg_interval=10 ** 9, initial_ants=40, corpse_trail=1.0)
+    sim = Simulation(cfg, small_map(sources=()), seed=2)
+    _put(sim, 0, 100.5, 40.5)
+    sim.kill_ants(np.asarray([0], dtype=np.intp), DEATH_PREDATOR)
+    _pick_at(sim, 1, 100.5, 40.5)
+    assert float(sim.ants.dep_mult[1]) == pytest.approx(1.0) and not bool(sim.ants.discovered[1])
+
+
+# ---------------------------------------------------------------------------
+# 좌우 대칭 (UI "좌우 대칭" 버튼이 쓰는 World.mirror_left_to_right)
+# ---------------------------------------------------------------------------
+def test_world_mirror_rebuilds_food_sources():
+    srcs = ((50, 40, 4, 30, False), (127.5, 96, 6, 40, False), (200, 150, 5, 30, True))
+    sim = Simulation(make_cfg(initial_ants=10), small_map(sources=srcs), seed=1)
+    w = sim.world
+    w.mirror_left_to_right()
+    sid = to_numpy(w.source_id)
+    food = to_numpy(w.food)
+    assert np.array_equal(to_numpy(w.terrain), to_numpy(w.terrain)[:, ::-1])
+    assert np.array_equal(food, food[:, ::-1])
+    # 오른쪽 먹이원(200, 150)은 없어지고 왼쪽 (50, 40) 의 거울 (205, 40) 이 새로 생긴다. 축 위 먹이원은 하나.
+    xs = sorted((s["x"], s["y"]) for s in w.sources)
+    assert xs == [(50.0, 40.0), (127.5, 96.0), (205.0, 40.0)]
+    for i, s in enumerate(w.sources):
+        cells = np.argwhere(sid == i)
+        assert len(cells) > 0
+        cy, cx = cells.mean(axis=0)
+        assert abs(cx - s["x"]) < 1.0 and abs(cy - s["y"]) < 1.0, (i, s, cx, cy)
+    # 번호표도 거울상: 왼쪽 먹이원 셀의 거울 셀은 거울 먹이원 번호
+    left = [i for i, s in enumerate(w.sources) if s["x"] == 50.0][0]
+    right = [i for i, s in enumerate(w.sources) if s["x"] == 205.0][0]
+    assert np.array_equal(sid == left, (sid == right)[:, ::-1])
+    assert not w.sources[right]["infinite"]
+    assert (sid < len(w.sources)).all()
+    sim.step(20)                                             # 고친 목록으로 계속 돈다
+    assert_finite(sim)
+
+
+def test_mirror_nest_uses_continuous_coordinates():
+    from ant_kingdom import mapio
+    assert mapio.mirror_nest_x(70, 512) == 442.0              # 개미 좌표 x ∈ [0, W) 의 거울
+    assert mapio.mirror_x(70, 512) == 441                     # 셀 인덱스 거울 (지형·먹이)
+    b = mapio.blank_map(512, 384, kind="battle")
+    assert b["nests"][0]["x"] + b["nests"][1]["x"] == 512
+
+
+def test_battle_discovery_logged_per_colony():
+    """대전 로그: 먹이원 발견은 군집마다 따로, 군집 이름과 colony 번호를 단다."""
+    from ant_kingdom.world import PAD
+    sim = Simulation(make_cfg(), mode="battle", seed=2)
+    A, w = sim.ants, sim.world
+    assert w.sources
+    s0 = w.sources[0]
+    cell = (int(s0["y"]) + PAD) * w.Wp + int(s0["x"]) + PAD
+    col = to_numpy(A.colony[:A.n_hi])
+    a = int(np.flatnonzero(col == 0)[0])
+    b = int(np.flatnonzero(col == 1)[0])
+    n0 = len(sim.log.entries)
+    pick = np.asarray([a, b], dtype=np.intp)
+    cells = np.asarray([cell, cell], dtype=np.intp)
+    disc = np.asarray([True, True])
+    sim._on_pickups(pick, cells, disc, np.ones(2, dtype=np.float32))
+    new = [e for e in sim.log.entries[n0:] if e["kind"] == "food"]
+    assert sorted(e["colony"] for e in new) == [0, 1]
+    for e in new:
+        assert sim.colonies[e["colony"]].name in e["text"]
+    snap = sim.snapshot()
+    sim._on_pickups(pick, cells, disc, np.ones(2, dtype=np.float32))      # 이미 발견 → 다시 남기지 않음
+    assert len([e for e in sim.log.entries[n0:] if e["kind"] == "food"]) == 2
+    assert w.sources[0]["found_by"] == [0, 1]
+    sim.restore(snap)
+    assert sim.world.sources[0]["found_by"] == [0, 1]

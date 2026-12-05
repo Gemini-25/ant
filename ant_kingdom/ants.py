@@ -12,9 +12,9 @@ from . import genetics
 from .backend import bincount, scatter_add, to_numpy, xp
 from .config import (
     ALARM, ALERT, DEATH_AGE, DEATH_NONE, DEATH_STARVE, FIGHT, FOOD, HOME, HUNGRY, N_GENES, RETURN,
-    SCOUT, SEARCH, SOLDIER,
+    SCOUT, SCOUT_DISCOVERY_DEPOSIT_MULT, SEARCH, SOLDIER,
 )
-from .world import PAD
+from .world import CORPSE_SOURCE, PAD
 
 PI = math.pi
 TWO_PI = 2.0 * math.pi
@@ -263,7 +263,15 @@ def move(sim) -> None:
     if not sim._single:
         base = base + A.lay_base[:n]
     pflat = world._pflat
-    v = pflat.take(cidx + base)
+    cb = cidx + base
+    v = pflat.take(cb)
+    blur = int(cfg.sensor_blur)
+    if blur:
+        # 센서가 한 셀이 아니라 주변 셀 평균을 읽는다 (1 = 십자 5칸, 2 = 3×3)
+        offs = (1, -1, Wp, -Wp) if blur == 1 else (1, -1, Wp, -Wp, Wp + 1, Wp - 1, 1 - Wp, -1 - Wp)
+        for o in offs:
+            v += pflat.take(cb + o)
+        v *= xp.float32(1.0 / (len(offs) + 1))
     blockflat = world._blockflat
     blk = blockflat.take(cidx)
 
@@ -309,7 +317,10 @@ def move(sim) -> None:
     # --- 무작위 회전: 확률 p_rand 로 그 tick 은 페로몬 대신 ±rand_turn_deg 균등 회전 ----
     rnd = u * A.rand_scale[:n]
     rnd -= math.radians(cfg.rand_turn_deg)
-    turn = xp.where(u < A.p_rand[:n], rnd, turn)
+    if cfg.rand_turn_add:
+        turn = xp.where(u < A.p_rand[:n], turn + rnd, turn)
+    else:
+        turn = xp.where(u < A.p_rand[:n], rnd, turn)
     if cast is not None:
         ci = xp.flatnonzero(cast)
         if int(ci.size):
@@ -463,6 +474,22 @@ def _soldier_sensors(sim, v, cidx, st, n) -> None:
             ev = pflat.take(cr + (eb + HOME * plane)) + 0.5 * pflat.take(cr + (eb + FOOD * plane))
             use_e = ev.max(axis=0) >= cfg.raid_follow_min
             vs[:, ri] = xp.where(use_e[None, :], ev, vs[:, ri])
+            if cfg.raid_out_bias > 0:
+                # 적 페로몬을 아직 못 찾은 습격 병정은 자기 둥지에서 멀어지는 쪽으로 나간다(적 영역을 찾아서)
+                no = xp.flatnonzero(~use_e)
+                if int(no.size):
+                    rj = ri[no]
+                    sj = sold[rj]
+                    dxo = A.pos[sj, 0] - A.nestx[sj]
+                    dyo = A.pos[sj, 1] - A.nesty[sj]
+                    rel = xp.arctan2(dyo, dxo) - A.heading[sj]
+                    rel = xp.remainder(rel + PI, TWO_PI) - PI
+                    th = A.sens_angle[sj] * 0.5
+                    bonus = xp.zeros((3, int(no.size)), dtype=xp.float32)
+                    bonus[0] = rel < -th
+                    bonus[1] = xp.abs(rel) <= th
+                    bonus[2] = rel > th
+                    vs[:, rj] = vs[:, rj] + bonus * xp.float32(cfg.raid_out_bias)
     # 경비 반경 밖: 둥지 방향과 가장 가까운 센서에 큰 값을 더한다
     x = A.pos[sold, 0]
     y = A.pos[sold, 1]
@@ -495,6 +522,7 @@ def interact(sim) -> None:
     tick = sim.tick
     empty = sim._empty_idx
     sim.pickups_idx = empty
+    sim.pickups_src = sim._empty_i16
     sim.deliveries_idx = empty
     sim.deliveries_trip = sim._empty_i32
     if n == 0:
@@ -521,14 +549,21 @@ def interact(sim) -> None:
             A.state[pick] = RETURN
             A.heading[pick] += PI
             A.last_source_t[pick] = tick
-            # 새 먹이원 첫 발견: 그 셀의 자기 군집 FOOD 페로몬이 기준 미만
+            # 새 먹이원 첫 발견: 그 셀의 자기 군집 FOOD 페로몬이 기준 미만 (먹이원 밖 시체 먹이는 발견이 아니다)
             ph = world._pflat.take(A.lay_base[pick] + cells)
-            disc = ph < cfg.discovery_threshold
+            src = world._srcflat.take(cells)
+            corpse = src == CORPSE_SOURCE
+            disc = (ph < cfg.discovery_threshold) & ~corpse
             A.discovered[pick] = disc
             A.contribution[pick] += disc * xp.float32(cfg.contrib_discovery)
-            A.dep_mult[pick] = xp.where(disc & (A.caste[pick] == SCOUT), xp.float32(2.0), xp.float32(1.0))
+            # 귀환 때 FOOD 분비 배수: 정찰의 첫 발견 ×2, 시체 먹이 × corpse_trail (흩어진 시체로 가는
+            # 헛길이 먹이원 길을 덮어 군집이 굶는 순환을 막는다 — 튜닝 기록)
+            mult = xp.where(disc & (A.caste[pick] == SCOUT), xp.float32(SCOUT_DISCOVERY_DEPOSIT_MULT),
+                            xp.float32(1.0))
+            A.dep_mult[pick] = xp.where(corpse, xp.float32(cfg.corpse_trail), mult)
             world.presence_changed(uniq)
             sim.pickups_idx = pick
+            sim.pickups_src = src               # 집은 셀의 source_id (도전 과제가 운반 출처를 가린다)
             sim._on_pickups(pick, cells, disc, got)
 
     # --- 둥지 도착 -----------------------------------------------------------------

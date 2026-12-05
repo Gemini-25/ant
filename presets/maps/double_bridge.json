@@ -27,6 +27,6 @@
   "food_sources": [
     {"x": 392, "y": 148, "r": 8, "amount": 30, "infinite": true}
   ],
-  "settings": {"food_regen": false},
+  "settings": {"food_regen": false, "egg_reserve": 0.0},
   "challenge": {"type": "double_bridge", "short_region": [202, 121, 109, 15], "long_region": [202, 253, 109, 15], "fork": [176, 148], "merge": [336, 148]}
 }

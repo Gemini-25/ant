@@ -23,6 +23,7 @@ from .backend import bincount, scatter_add, to_numpy, xp
 from .config import ALARM, EMPTY, FOOD, HOME, MUD, WALL, WATER  # noqa: F401
 
 PAD = 5                 # 테두리 폭 (먹이 감지 스텐실 반경 이상이어야 한다)
+CORPSE_SOURCE = -2      # source_id 값: 먹이원 밖에 떨어진 시체 먹이(들고 있던 먹이 포함). −1 은 붓으로 칠한 먹이
 PHERO_EPS = 1e-18       # 이 값 미만의 페로몬은 0 으로 내린다 (비정규수(denormal) 연산 지연 방지)
 PHERO_FLUSH_EVERY = 8   # 위 내림을 몇 번의 갱신마다 할지
 SOURCE_CHECK_EVERY = 30  # 먹이원 잔량 확인 간격 (tick)
@@ -254,6 +255,8 @@ class World:
         self.food[ys, xs][m] = amt
         if amt <= 0:
             self.food_infinite[ys, xs][m] = False
+        src = self.source_id[ys, xs]
+        src[m & (src == CORPSE_SOURCE)] = -1         # 칠한 자리는 더 이상 시체 먹이가 아니다
         self._food_dirty = True
 
     def erase_pheromone(self, x, y, radius, colony=None) -> None:
@@ -265,6 +268,47 @@ class World:
             self.phero[:, :, ys, xs][:, :, m] = 0
         else:
             self.phero[int(colony), :, ys, xs][:, m] = 0
+
+    def mirror_left_to_right(self) -> None:
+        """"좌우 대칭": 왼쪽 절반의 지형·먹이·물웅덩이를 오른쪽에 거울로 복사하고 먹이원 목록도 맞춘다.
+
+        열 ``x`` (``x < W//2``)의 내용이 열 ``W-1-x`` 로 간다(폭이 홀수면 가운데 열은 그대로).
+        먹이원: 중심이 오른쪽 절반에 있던 것은 없애고, 왼쪽 먹이원마다 거울 위치에 새 번호의 먹이원을
+        만든다. 가운데 축 위의 먹이원은 하나로 남는다. 둥지는 호출하는 쪽이 옮긴다(연속 좌표 거울 W - x).
+        """
+        W = self.W
+        half = W // 2
+        if half <= 0:
+            return
+        for a in (self.terrain, self.food, self.food_infinite, self.puddle):
+            a[:, W - half:] = a[:, :half][:, ::-1]
+        axis = (W - 1) / 2.0
+        old = self.sources
+        new: list[dict] = []
+        keep: dict[int, int] = {}       # 왼쪽·축 위 먹이원: 옛 번호 → 새 번호
+        for i, s in enumerate(old):
+            if float(s["x"]) <= axis + 1e-6:
+                keep[i] = len(new)
+                new.append(dict(s))
+        mirror: dict[int, int] = {}     # 왼쪽 먹이원: 옛 번호 → 거울 먹이원의 새 번호
+        for i, s in enumerate(old):
+            if float(s["x"]) < axis - 1e-6 and s.get("alive", True):
+                mirror[i] = len(new)
+                new.append(dict(s, x=(W - 1) - float(s["x"]), found=False))
+        n = len(old)
+        lut_l = np.arange(-2, n, dtype=np.int16)        # 음수(-1 붓 먹이, -2 시체)는 그대로
+        lut_r = lut_l.copy()
+        for i in range(n):
+            lut_l[i + 2] = keep.get(i, -1)
+            lut_r[i + 2] = mirror.get(i, keep.get(i, -1))
+        sid = to_numpy(self.source_id).astype(np.int32)
+        sid = np.clip(sid, -2, n - 1)
+        out = np.empty(sid.shape, dtype=np.int16)
+        out[:, :W - half] = lut_l[sid[:, :W - half] + 2]
+        out[:, W - half:] = lut_r[sid[:, :half][:, ::-1] + 2]
+        self.source_id[...] = xp.asarray(out)
+        self.sources = new
+        self._terrain_changed()
 
     def add_food_source(self, x, y, r, amount, infinite: bool = False) -> int:
         """원(반지름 r) 안 통과 가능 셀에 먹이를 amount 씩 채우고 먹이원으로 등록한다. 번호를 돌려준다."""

@@ -328,7 +328,9 @@ class Colony:
             return False
         if int(self.counts.sum()) + self.n_eggs >= cfg.pop_cap:
             return False
-        if self.storage < min(CASTE_EGG_COST) * genetics.GENE_MIN_NP[6]:
+        # 비축분: 살아 있는 개미 한 마리당 cfg.egg_reserve 만큼은 저장고에 남겨 두고 그 위의 먹이로만 알을 낳는다
+        reserve = float(cfg.egg_reserve) * float(self.counts.sum())
+        if self.storage < min(CASTE_EGG_COST) * genetics.GENE_MIN_NP[6] + reserve:
             return False                                    # 가장 싼 알도 못 낳음 (난수 소비 없음)
         rng = sim.rng
         p = self.caste_probs()
@@ -336,7 +338,7 @@ class Colony:
         caste = WORKER if u < p[0] else (SOLDIER if u < p[0] + p[1] else SCOUT)
         genes = self.child_genes(sim, caste)
         cost = CASTE_EGG_COST[caste] * float(genes[6])
-        if self.storage < cost:
+        if self.storage < cost + reserve:
             return False
         self.storage -= cost
         slot = int(np.argmin(self.egg_alive))               # 가장 낮은 빈 칸

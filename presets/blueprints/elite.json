@@ -5,22 +5,22 @@
   "color": [80, 190, 90],
   "castes": {
     "worker": {
-      "count": 20,
-      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.75, "aggression": 0.5},
+      "count": 14,
+      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.625, "aggression": 0.5},
       "gene_std": {"speed": 0.075, "sensitivity": 0.05, "exploration": 0.05, "deposit": 0.09, "sensor_range": 0.45, "sensor_angle": 2.75, "body": 0.075, "aggression": 0.05}
     },
     "soldier": {
-      "count": 12,
-      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.75, "aggression": 0.9},
+      "count": 18,
+      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.625, "aggression": 0.9},
       "gene_std": {"speed": 0.075, "sensitivity": 0.05, "exploration": 0.05, "deposit": 0.09, "sensor_range": 0.45, "sensor_angle": 2.75, "body": 0.075, "aggression": 0.05}
     },
     "scout": {
       "count": 5,
-      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.75, "aggression": 0.3},
+      "gene_mean": {"speed": 1.0, "sensitivity": 0.6, "exploration": 0.2, "deposit": 1.0, "sensor_range": 6.0, "sensor_angle": 35.0, "body": 1.625, "aggression": 0.3},
       "gene_std": {"speed": 0.075, "sensitivity": 0.05, "exploration": 0.05, "deposit": 0.09, "sensor_range": 0.45, "sensor_angle": 2.75, "body": 0.075, "aggression": 0.05}
     }
   },
-  "initial_food": 80,
+  "initial_food": 61.25,
   "caste_rule": {"mode": "fixed", "weights": [2, 0, 3, 0, 2], "fixed": [55, 35, 10]},
   "guard_radius": 90,
   "raid": 0.8,

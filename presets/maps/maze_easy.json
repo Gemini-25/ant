@@ -25,7 +25,7 @@
   "food_sources": [
     {"x": 457, "y": 332, "r": 5, "amount": 30, "infinite": true}
   ],
-  "settings": {"food_regen": false},
+  "settings": {"food_regen": false, "egg_reserve": 0.0},
   "challenge": {"type": "maze"},
   "meta": {"cols": 5, "rows": 4, "wall": 8, "seed": 4, "braid": 0.0}
 }

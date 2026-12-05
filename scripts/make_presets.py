@@ -79,8 +79,16 @@ def _line(x1, y1, x2, y2, width, value=EMPTY) -> dict:
 
 
 def _mx(x):
-    """x 의 좌우 거울상 (셀 인덱스 기준)."""
+    """x 의 좌우 거울상 (셀 인덱스 기준: 지형 도형·먹이원은 좌표 i 가 셀 i)."""
     return W - 1 - x
+
+
+def _mx_nest(x):
+    """둥지 x 의 좌우 거울상. 둥지는 개미의 연속 좌표(셀 i = [i, i+1))로 쓰여 거울이 W - x 다.
+
+    (셀 인덱스 거울 W-1-x 를 쓰면 오른쪽 둥지가 지형·먹이에 견줘 1셀 가운데로 치우친다.)
+    """
+    return W - x
 
 
 # ---------------------------------------------------------------------------
@@ -143,6 +151,11 @@ def build_mud_shortcut() -> dict:
 # ---------------------------------------------------------------------------
 # 도전 과제 맵
 # ---------------------------------------------------------------------------
+# 도전 과제 맵 공통 settings. 산란 비축(egg_reserve, 명세 밖 세부값)은 기본값도 0 이지만 과제 맵에는 0 을 명시해
+# 기본값이 바뀌어도 명세 그대로 먹이가 들어오는 대로 알을 낳게 한다 (비축을 켜면 초기 개미 보충이 늦어 평지 경로 형성
+# 20/20 → 18/20 — 튜닝 기록).
+CHALLENGE_SETTINGS = {"food_regen": False, "egg_reserve": 0.0}
+
 OPEN_NEST = (181, 192)
 OPEN_FOOD = (331, 192)
 
@@ -153,7 +166,7 @@ def build_open_field() -> dict:
         "평지 150", "장애물 없는 평지. 둥지와 줄지 않는 먹이원이 정확히 150셀 떨어져 있다. "
         "경로 형성 측정과 우회 과제(경로가 안정되면 중간에 벽이 생긴다)에 쓴다.",
         "challenge", [], [OPEN_NEST], [_src(*OPEN_FOOD, 5, 30, infinite=True)],
-        {"food_regen": False},
+        dict(CHALLENGE_SETTINGS),
         challenge={"type": "detour", "block": block})
 
 
@@ -213,7 +226,7 @@ def build_double_bridge() -> dict:
         "이중 다리", "둥지 방과 먹이 방을 잇는 길은 두 갈래 다리뿐이고, 긴 다리는 짧은 다리의 2배 길이다. "
         "갈림목에서 두 다리는 ±45° 로 대칭으로 갈라진다. 짧은 다리로 행렬이 모이는지 본다.",
         "challenge", _bridge_shapes(), [g["nest"]], [_src(*g["food"], 8, 30, infinite=True)],
-        {"food_regen": False},
+        dict(CHALLENGE_SETTINGS),
         challenge={
             "type": "double_bridge",
             "short_region": g["short_region"], "long_region": g["long_region"],
@@ -228,7 +241,7 @@ def build_double_bridge_late() -> dict:
         "이중 다리 (늦게 열림)", "이중 다리와 같은 지형인데 처음에는 짧은 다리가 막혀 긴 다리만 있다. "
         "긴 다리로 경로가 안정되면 짧은 다리가 열린다. 개미들이 갈아타는지, 얼마나 걸리는지 잰다.",
         "challenge", shapes, [g["nest"]], [_src(*g["food"], 8, 30, infinite=True)],
-        {"food_regen": False},
+        dict(CHALLENGE_SETTINGS),
         challenge={
             "type": "double_bridge_late",
             "short_region": g["short_region"], "long_region": g["long_region"],
@@ -257,7 +270,7 @@ def build_maze(stem: str) -> dict:
         name, f"{cols}×{rows}칸 미로(통로 폭 {min(lay['corridor'])}셀 이상). 둥지는 왼쪽 위 구석, "
         "줄지 않는 먹이원은 오른쪽 아래 구석. 경로 안정까지 걸린 tick 이 기록이다.",
         "challenge", lay["rects"], [nest], [_src(*food, 5, 30, infinite=True)],
-        {"food_regen": False},
+        dict(CHALLENGE_SETTINGS),
         challenge={"type": "maze"},
         meta={"cols": cols, "rows": rows, "wall": wall, "seed": seed, "braid": braid})
 
@@ -274,7 +287,7 @@ def _pair(x, y, r, amount) -> list:
 
 
 def build_sym_plain() -> dict:
-    nests = [(SYM_NEST_X, SYM_NEST_Y), (_mx(SYM_NEST_X), SYM_NEST_Y)]
+    nests = [(SYM_NEST_X, SYM_NEST_Y), (_mx_nest(SYM_NEST_X), SYM_NEST_Y)]
     sources = [_src(255.5, 192, 14, 40)]                       # 중앙 큰 먹이원 (거울 축 위)
     sources += _pair(110, 100, 5, 30) + _pair(110, 283, 5, 30)  # 각 진영 가까이, 위·아래 가장자리 쪽
     sources += [_src(255.5, 30, 5, 30), _src(255.5, 353, 5, 30)]  # 위·아래 가장자리 한가운데
@@ -298,7 +311,7 @@ def build_sym_canyon() -> dict:
         left = [[bx, ya - fw], [bx + fd, ya], [bx + fd, yb], [bx, yb + fw]]
         shapes.append({"type": "polygon", "points": left, "value": EMPTY})
         shapes.append({"type": "polygon", "points": [[_mx(px), py] for px, py in left], "value": EMPTY})
-    nests = [(SYM_NEST_X, SYM_NEST_Y), (_mx(SYM_NEST_X), SYM_NEST_Y)]
+    nests = [(SYM_NEST_X, SYM_NEST_Y), (_mx_nest(SYM_NEST_X), SYM_NEST_Y)]
     (ty, th), (my, mh), (by, bh) = CANYON_PASSES
     sources = [
         _src(255.5, my + (mh - 1) / 2, 6, 40),          # 중앙 협곡 한가운데
@@ -364,7 +377,7 @@ def _blueprint(name, color, worker, soldier, scout, initial_food, mode, weights,
 
 
 def build_blueprints() -> dict[str, dict]:
-    """stem → 설계도 dict. body 는 2진 분수(0.625, 1.75)로 잡아 float32 로도 예산이 정확히 500 이다."""
+    """stem → 설계도 dict. body 는 2진 분수(0.625, 1.625)로 잡아 float32 로도 예산이 정확히 500 이다."""
     return {
         # 기본형: 균형. 생산비 250 + 100 + 40 = 390, 저장고 110
         "basic": _blueprint(
@@ -378,13 +391,16 @@ def build_blueprints() -> dict[str, dict]:
             _caste(12, body=0.625, speed=1.15, aggression=0.7),
             _caste(14, body=0.625, speed=1.15),
             90, "weights", (2.5, 0, 2.5, 0, 1.5), (80, 10, 10), 50, 0.3),
-        # 정예형: 크고 적음(body 1.75), 병정 비중 높음, 습격 0.8, 고정 비율. 생산비 175 + 210 + 35 = 420, 저장고 80
+        # 정예형: 크고 적음(body 1.625), 병정이 가장 많음, 습격 0.8, 고정 비율 — 초반 돌격형.
+        #   생산비 113.75 + 292.5 + 32.5 = 438.75, 저장고 61.25.
+        #   (튜닝: 일개미 20·병정 12·body 1.75 일 때 물량형에 0-8 로 져서 물량형이 두 상대를 모두 90% 넘게 이겼다.
+        #    병정을 18 로 늘리자 물량형 상대 2-4, 기본형 상대 0-6 → 기본형 > 정예형 > 물량형 > 기본형 의 가위바위보에 가까워짐)
         "elite": _blueprint(
             "정예형", (80, 190, 90),
-            _caste(20, body=1.75, aggression=0.5),
-            _caste(12, body=1.75, aggression=0.9),
-            _caste(5, body=1.75),
-            80, "fixed", (2, 0, 3, 0, 2), (55, 35, 10), 90, 0.8),
+            _caste(14, body=1.625, aggression=0.5),
+            _caste(18, body=1.625, aggression=0.9),
+            _caste(5, body=1.625),
+            61.25, "fixed", (2, 0, 3, 0, 2), (55, 35, 10), 90, 0.8),
     }
 
 
@@ -435,9 +451,12 @@ def map_metrics(stem: str, d: dict) -> dict:
     if d["kind"] == "battle":
         assert np.array_equal(terrain, terrain[:, ::-1]), f"{stem}: 지형이 좌우 대칭이 아니다"
         assert np.array_equal(food, food[:, ::-1]), f"{stem}: 먹이가 좌우 대칭이 아니다"
-        assert len(d["nests"]) == 2 and d["nests"][0]["x"] + d["nests"][1]["x"] == W - 1
+        assert len(d["nests"]) == 2 and d["nests"][0]["x"] + d["nests"][1]["x"] == W   # 연속 좌표 거울
         assert d["nests"][0]["y"] == d["nests"][1]["y"]
-        assert sorted(times[0]) == sorted(times[1]), f"{stem}: 두 둥지의 먹이 거리가 다르다"
+        # 개미가 둥지에 닿는 원(연속 좌표)에 중심이 드는 셀 = 셀 좌표로 (x-0.5, y-0.5) 중심 원
+        fields = [ch.dijkstra_field(terrain, ch.nest_mask(W, H, n["x"] - 0.5, n["y"] - 0.5, NEST_RADIUS))
+                  for n in d["nests"]]
+        assert np.array_equal(fields[0], fields[1][:, ::-1]), f"{stem}: 두 둥지의 거리장이 거울상이 아니다"
 
     chal = d.get("challenge", {})
     if stem == "open_field":

@@ -299,7 +299,9 @@ def test_blank_map():
     r = mapio.rasterize(d)
     assert r["terrain"].shape == (100, 200) and not r["terrain"].any() and not r["food"].any()
     b = mapio.blank_map(200, 100, kind="battle")
-    assert len(b["nests"]) == 2 and b["nests"][0]["x"] + b["nests"][1]["x"] == 199
+    # 둥지는 개미의 연속 좌표라 거울이 W - x (mirror_nest_x)
+    assert len(b["nests"]) == 2 and b["nests"][0]["x"] + b["nests"][1]["x"] == 200
+    assert mapio.mirror_nest_x(b["nests"][0]["x"], 200) == b["nests"][1]["x"]
 
 
 # ---------------------------------------------------------------------------

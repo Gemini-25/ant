@@ -39,7 +39,7 @@ __all__ = [
     "FORMAT", "VERSION", "KINDS", "CHALLENGE_TYPES", "PRESET_MAP_DIR", "PRESET_BLUEPRINT_DIR",
     "PRESET_ORDER", "rasterize", "shape_mask", "passable_mask", "encode_raster", "decode_raster",
     "load_map", "save_map", "validate_map", "make_map_dict", "blank_map", "list_presets",
-    "mirror_left_to_right", "mirror_x", "dumps_json",
+    "mirror_left_to_right", "mirror_x", "mirror_nest_x", "dumps_json",
 ]
 
 FORMAT = "ant_kingdom.map"
@@ -484,7 +484,7 @@ def blank_map(width: int = 512, height: int = 384, name: str = "새 맵", kind: 
     cy = height // 2
     if kind == "battle":
         x0 = max(8, width // 7)
-        nests = [{"x": x0, "y": cy}, {"x": width - 1 - x0, "y": cy}]
+        nests = [{"x": x0, "y": cy}, {"x": width - x0, "y": cy}]     # 연속 좌표 거울 (mirror_nest_x)
     else:
         nests = [{"x": width // 2, "y": cy}]
     return validate_map({
@@ -530,6 +530,14 @@ def list_presets(kind: str | None = None) -> list[dict]:
 def mirror_x(x, width: int):
     """x 좌표의 거울상 ``W-1-x`` (셀 인덱스 기준)."""
     return (int(width) - 1) - x
+
+
+def mirror_nest_x(x, width: int):
+    """둥지 x 좌표의 거울상 ``W - x``.
+
+    둥지는 개미의 연속 좌표(셀 i = [i, i+1))로 쓰이므로 셀 인덱스 거울(``W-1-x``)과 다르다.
+    """
+    return float(width) - x
 
 
 def mirror_left_to_right(terrain, food=None) -> None:

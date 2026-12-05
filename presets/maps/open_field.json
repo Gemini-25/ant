@@ -13,7 +13,7 @@
   "food_sources": [
     {"x": 331, "y": 192, "r": 5, "amount": 30, "infinite": true}
   ],
-  "settings": {"food_regen": false},
+  "settings": {"food_regen": false, "egg_reserve": 0.0},
   "challenge": {
     "type": "detour",
     "block": {"type": "rect", "x": 254, "y": 152, "w": 4, "h": 80}
